@@ -1,30 +1,34 @@
-import { createClient } from "@/lib/supabase/server"
+export const dynamic = "force-dynamic"
+
 import type { Project } from "@/lib/types"
+import { db } from "@/lib/db"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 async function getFeaturedProjects(): Promise<Project[]> {
-  const supabase = createClient()
-
-  const { data: projects, error } = await supabase
-    .from("projects")
-    .select(`
-      *,
-      category:categories(*)
-    `)
-    .eq("is_published", true)
-    .eq("is_featured", true)
-    .order("sort_order", { ascending: true })
-    .limit(3)
-
-  if (error) {
-    console.error("Error fetching featured projects:", error)
-    return []
-  }
-
-  return projects || []
+  const { rows } = await db.query(
+    `SELECT p.*, c.id as category_id, c.name as category_name, c.slug as category_slug, c.description as category_description, c.created_at as category_created_at, c.updated_at as category_updated_at
+     FROM projects p
+     LEFT JOIN categories c ON p.category_id = c.id
+     WHERE p.is_published = true AND p.is_featured = true
+     ORDER BY p.sort_order ASC
+     LIMIT 3`
+  )
+  return rows.map((row) => ({
+    ...row,
+    category: row.category_id
+      ? {
+          id: row.category_id,
+          name: row.category_name,
+          slug: row.category_slug,
+          description: row.category_description,
+          created_at: row.category_created_at,
+          updated_at: row.category_updated_at,
+        }
+      : undefined,
+  }))
 }
 
 export default async function HomePage() {
@@ -36,16 +40,16 @@ export default async function HomePage() {
       <section className="min-h-screen flex items-center justify-center px-6">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-6xl md:text-8xl font-light tracking-tight text-zinc-100 mb-6">
-            Creative
-            <span className="block text-zinc-400">Designer</span>
+            Креативный
+            <span className="block text-zinc-400">дизайнер</span>
           </h1>
           <p className="text-xl md:text-2xl text-zinc-400 mb-12 max-w-2xl mx-auto leading-relaxed">
-            Crafting digital experiences that blend aesthetic beauty with functional excellence
+            Создаю цифровые продукты, которые объединяют визуальную эстетику и функциональное совершенство
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
               <Link href="/portfolio">
-                View Portfolio
+                Смотреть портфолио
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -55,7 +59,7 @@ export default async function HomePage() {
               size="lg"
               className="border-zinc-700 text-zinc-100 hover:bg-zinc-800 bg-transparent"
             >
-              <Link href="/contact">Get In Touch</Link>
+              <Link href="/contact">Связаться</Link>
             </Button>
           </div>
         </div>
@@ -65,9 +69,9 @@ export default async function HomePage() {
       <section className="py-24 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-light text-zinc-100 mb-4">Featured Work</h2>
+            <h2 className="text-4xl md:text-5xl font-light text-zinc-100 mb-4">Избранные проекты</h2>
             <p className="text-lg text-zinc-400 max-w-2xl mx-auto">
-              A selection of recent projects that showcase my approach to design and problem-solving
+              Подборка недавних проектов, демонстрирующих мой подход к дизайну и решению задач
             </p>
           </div>
 
@@ -120,7 +124,7 @@ export default async function HomePage() {
               className="border-zinc-700 text-zinc-100 hover:bg-zinc-800 bg-transparent"
             >
               <Link href="/portfolio">
-                View All Projects
+                Смотреть все проекты
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -131,14 +135,13 @@ export default async function HomePage() {
       {/* About Preview */}
       <section className="py-24 px-6 bg-zinc-900">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-light text-zinc-100 mb-8">About</h2>
+          <h2 className="text-4xl md:text-5xl font-light text-zinc-100 mb-8">Обо мне</h2>
           <p className="text-lg text-zinc-400 leading-relaxed mb-8">
-            I'm a passionate designer with over 5 years of experience creating digital experiences that matter. My work
-            spans web design, branding, and user interface design, always with a focus on clean aesthetics and
-            user-centered solutions.
+            Я увлечённый дизайнер с более чем 5-летним опытом создания значимых цифровых продуктов. Работаю в сферах
+            веб‑дизайна, брендинга и интерфейсного дизайна, всегда уделяя внимание чистой эстетике и задачам пользователя.
           </p>
           <Button asChild variant="outline" className="border-zinc-700 text-zinc-100 hover:bg-zinc-800 bg-transparent">
-            <Link href="/about">Learn More About Me</Link>
+            <Link href="/about">Подробнее обо мне</Link>
           </Button>
         </div>
       </section>

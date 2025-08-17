@@ -1,41 +1,24 @@
-import { createClient } from "@/lib/supabase/server"
 import type { Category } from "@/lib/types"
+import { db } from "@/lib/db"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Edit, Trash2 } from "lucide-react"
 
 async function getCategories(): Promise<Category[]> {
-  const supabase = createClient()
-
-  const { data: categories, error } = await supabase.from("categories").select("*").order("name", { ascending: true })
-
-  if (error) {
-    console.error("Error fetching categories:", error)
-    return []
-  }
-
-  return categories || []
+  const { rows } = await db.query("SELECT * FROM categories ORDER BY name ASC")
+  return rows
 }
 
 async function getCategoryProjectCounts() {
-  const supabase = createClient()
-
-  const { data: counts, error } = await supabase.from("projects").select("category_id").eq("is_published", true)
-
-  if (error) {
-    console.error("Error fetching project counts:", error)
-    return {}
+  const { rows } = await db.query(
+    `SELECT category_id, COUNT(*) as count FROM projects GROUP BY category_id`
+  )
+  const map: Record<string, number> = {}
+  for (const row of rows) {
+    if (row.category_id) map[row.category_id] = Number(row.count)
   }
-
-  const countMap: Record<string, number> = {}
-  counts?.forEach((project) => {
-    if (project.category_id) {
-      countMap[project.category_id] = (countMap[project.category_id] || 0) + 1
-    }
-  })
-
-  return countMap
+  return map
 }
 
 export default async function AdminCategoriesPage() {
@@ -49,9 +32,11 @@ export default async function AdminCategoriesPage() {
           <h1 className="text-3xl font-bold text-zinc-100">Categories</h1>
           <p className="text-zinc-400 mt-2">Organize your portfolio projects</p>
         </div>
-        <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
-          <Plus className="h-4 w-4 mr-2" />
-          New Category
+        <Button asChild className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
+          <a href="/admin/categories/new">
+            <Plus className="h-4 w-4 mr-2" />
+            New Category
+          </a>
         </Button>
       </div>
 
@@ -69,9 +54,11 @@ export default async function AdminCategoriesPage() {
               <div className="space-y-4">
                 <p className="text-sm text-zinc-400">{category.description || "No description"}</p>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" className="flex-1 bg-transparent">
-                    <Edit className="h-3 w-3 mr-1" />
-                    Edit
+                  <Button asChild size="sm" variant="outline" className="flex-1 bg-transparent">
+                    <a href={`/admin/categories/${category.id}/edit`}>
+                      <Edit className="h-3 w-3 mr-1" />
+                      Edit
+                    </a>
                   </Button>
                   <Button size="sm" variant="outline" className="text-red-400 hover:text-red-300 bg-transparent">
                     <Trash2 className="h-3 w-3" />
@@ -88,9 +75,11 @@ export default async function AdminCategoriesPage() {
           <CardContent className="text-center py-12">
             <h3 className="text-lg font-semibold text-zinc-100 mb-2">No categories yet</h3>
             <p className="text-zinc-400 mb-4">Create categories to organize your projects</p>
-            <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
-              <Plus className="h-4 w-4 mr-2" />
-              Create Category
+            <Button asChild className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
+              <a href="/admin/categories/new">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Category
+              </a>
             </Button>
           </CardContent>
         </Card>

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, Send, CheckCircle } from "lucide-react"
-import { submitContactForm } from "@/lib/actions"
+import { submitContactForm } from "@/app/lib/actions-server"
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -15,11 +15,11 @@ function SubmitButton() {
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Sending...
+          Отправка...
         </>
       ) : (
         <>
-          Send Message
+          Отправить сообщение
           <Send className="ml-2 h-4 w-4" />
         </>
       )}
@@ -36,7 +36,7 @@ export default function ContactForm() {
         <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle className="h-8 w-8 text-green-400" />
         </div>
-        <h3 className="text-xl font-semibold text-zinc-100 mb-2">Message Sent!</h3>
+        <h3 className="text-xl font-semibold text-zinc-100 mb-2">Сообщение отправлено!</h3>
         <p className="text-zinc-400">{state.success}</p>
       </div>
     )
@@ -51,14 +51,14 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-zinc-300 mb-2">
-            Name *
+            Имя *
           </label>
           <Input
             id="name"
             name="name"
             required
             className="bg-zinc-800 border-zinc-700 text-zinc-100 focus:border-zinc-500"
-            placeholder="Your name"
+            placeholder="Ваше имя"
           />
         </div>
         <div>
@@ -71,26 +71,26 @@ export default function ContactForm() {
             type="email"
             required
             className="bg-zinc-800 border-zinc-700 text-zinc-100 focus:border-zinc-500"
-            placeholder="your@email.com"
+            placeholder="you@example.com"
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="subject" className="block text-sm font-medium text-zinc-300 mb-2">
-          Subject
+          Тема
         </label>
         <Input
           id="subject"
           name="subject"
           className="bg-zinc-800 border-zinc-700 text-zinc-100 focus:border-zinc-500"
-          placeholder="Project inquiry"
+          placeholder="Запрос по проекту"
         />
       </div>
 
       <div>
         <label htmlFor="message" className="block text-sm font-medium text-zinc-300 mb-2">
-          Message *
+          Сообщение *
         </label>
         <Textarea
           id="message"
@@ -98,7 +98,7 @@ export default function ContactForm() {
           required
           rows={6}
           className="bg-zinc-800 border-zinc-700 text-zinc-100 focus:border-zinc-500 resize-none"
-          placeholder="Tell me about your project..."
+          placeholder="Расскажите о вашем проекте..."
         />
       </div>
 

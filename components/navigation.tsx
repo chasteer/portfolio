@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "Главная" },
+  { href: "/portfolio", label: "Портфолио" },
+  { href: "/about", label: "Обо мне" },
+  { href: "/contact", label: "Контакты" },
 ]
 
 export default function Navigation() {
@@ -19,7 +19,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-xl font-semibold text-zinc-100 hover:text-zinc-300 transition-colors">
-            Alexandra Chen
+            Бабешин Константин
           </Link>
 
           <div className="flex items-center gap-8">

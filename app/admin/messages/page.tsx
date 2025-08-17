@@ -1,24 +1,13 @@
-import { createClient } from "@/lib/supabase/server"
 import type { ContactMessage } from "@/lib/types"
+import { db } from "@/lib/db"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Mail, MailOpen, Trash2, Reply } from "lucide-react"
 
 async function getMessages(): Promise<ContactMessage[]> {
-  const supabase = createClient()
-
-  const { data: messages, error } = await supabase
-    .from("contact_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-
-  if (error) {
-    console.error("Error fetching messages:", error)
-    return []
-  }
-
-  return messages || []
+  const { rows } = await db.query("SELECT * FROM contact_messages ORDER BY created_at DESC")
+  return rows
 }
 
 export default async function AdminMessagesPage() {

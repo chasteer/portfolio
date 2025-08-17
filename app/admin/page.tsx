@@ -1,39 +1,34 @@
-import { createClient } from "@/lib/supabase/server"
+import { db } from "@/lib/db"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FolderOpen, MessageSquare, Tag, TrendingUp } from "lucide-react"
 
 async function getDashboardStats() {
-  const supabase = createClient()
-
-  const [projectsResult, categoriesResult, messagesResult, featuredResult] = await Promise.all([
-    supabase.from("projects").select("id", { count: "exact" }),
-    supabase.from("categories").select("id", { count: "exact" }),
-    supabase.from("contact_messages").select("id", { count: "exact" }),
-    supabase.from("projects").select("id", { count: "exact" }).eq("is_featured", true),
+  const [projects, categories, messages, featured] = await Promise.all([
+    db.query("SELECT COUNT(*) FROM projects"),
+    db.query("SELECT COUNT(*) FROM categories"),
+    db.query("SELECT COUNT(*) FROM contact_messages"),
+    db.query("SELECT COUNT(*) FROM projects WHERE is_featured = true"),
   ])
-
   return {
-    totalProjects: projectsResult.count || 0,
-    totalCategories: categoriesResult.count || 0,
-    totalMessages: messagesResult.count || 0,
-    featuredProjects: featuredResult.count || 0,
+    totalProjects: Number(projects.rows[0].count),
+    totalCategories: Number(categories.rows[0].count),
+    totalMessages: Number(messages.rows[0].count),
+    featuredProjects: Number(featured.rows[0].count),
   }
 }
 
 async function getRecentMessages() {
-  const supabase = createClient()
-
-  const { data: messages } = await supabase
-    .from("contact_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(5)
-
-  return messages || []
+  const { rows } = await db.query(
+    "SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 5"
+  )
+  return rows
 }
 
 export default async function AdminDashboard() {
-  const [stats, recentMessages] = await Promise.all([getDashboardStats(), getRecentMessages()])
+  const [stats, recentMessages] = await Promise.all([
+    getDashboardStats(),
+    getRecentMessages(),
+  ])
 
   return (
     <div className="space-y-8">

@@ -5,8 +5,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Save, User, Globe, Mail } from "lucide-react"
+import { getUserProfile } from "@/app/lib/actions-server"
+import { saveProfileAction } from "./actions"
 
-export default function AdminSettingsPage() {
+export default async function AdminSettingsPage() {
+  const profile = await getUserProfile()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -14,7 +17,6 @@ export default function AdminSettingsPage() {
         <h1 className="text-3xl font-bold text-zinc-100">Settings</h1>
         <p className="text-zinc-400 mt-2">Manage your portfolio settings and preferences</p>
       </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Profile Settings */}
         <Card className="bg-zinc-900 border-zinc-800">
@@ -25,40 +27,32 @@ export default function AdminSettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-zinc-300">
-                Full Name
-              </Label>
-              <Input id="name" defaultValue="Alexandra Chen" className="bg-zinc-800 border-zinc-700 text-zinc-100" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="title" className="text-zinc-300">
-                Professional Title
-              </Label>
-              <Input
-                id="title"
-                defaultValue="Creative Designer"
-                className="bg-zinc-800 border-zinc-700 text-zinc-100"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="bio" className="text-zinc-300">
-                Bio
-              </Label>
-              <Textarea
-                id="bio"
-                rows={4}
-                defaultValue="Passionate designer with over 5 years of experience creating digital experiences that matter."
-                className="bg-zinc-800 border-zinc-700 text-zinc-100"
-              />
-            </div>
-            <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
-              <Save className="h-4 w-4 mr-2" />
-              Save Profile
-            </Button>
+            <form action={saveProfileAction} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="display_name" className="text-zinc-300">
+                  Full Name
+                </Label>
+                <Input id="display_name" name="display_name" defaultValue={profile?.display_name || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="title" className="text-zinc-300">
+                  Professional Title
+                </Label>
+                <Input id="title" name="title" defaultValue={profile?.title || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bio" className="text-zinc-300">
+                  Bio
+                </Label>
+                <Textarea id="bio" name="bio" rows={4} defaultValue={profile?.bio || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
+                <Save className="h-4 w-4 mr-2" />
+                Save Profile
+              </Button>
+            </form>
           </CardContent>
         </Card>
-
         {/* Contact Settings */}
         <Card className="bg-zinc-900 border-zinc-800">
           <CardHeader>
@@ -68,44 +62,32 @@ export default function AdminSettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-300">
-                Email Address
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                defaultValue="hello@alexandrachen.design"
-                className="bg-zinc-800 border-zinc-700 text-zinc-100"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone" className="text-zinc-300">
-                Phone Number
-              </Label>
-              <Input
-                id="phone"
-                defaultValue="+1 (234) 567-8900"
-                className="bg-zinc-800 border-zinc-700 text-zinc-100"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="location" className="text-zinc-300">
-                Location
-              </Label>
-              <Input
-                id="location"
-                defaultValue="San Francisco, CA"
-                className="bg-zinc-800 border-zinc-700 text-zinc-100"
-              />
-            </div>
-            <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
-              <Save className="h-4 w-4 mr-2" />
-              Save Contact Info
-            </Button>
+            <form action={saveProfileAction} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-zinc-300">
+                  Email Address
+                </Label>
+                <Input id="email" name="email" type="email" defaultValue={profile?.email || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-zinc-300">
+                  Phone Number
+                </Label>
+                <Input id="phone" name="phone" defaultValue={profile?.phone || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="location" className="text-zinc-300">
+                  Location
+                </Label>
+                <Input id="location" name="location" defaultValue={profile?.location || ""} className="bg-zinc-800 border-zinc-700 text-zinc-100" />
+              </div>
+              <Button className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
+                <Save className="h-4 w-4 mr-2" />
+                Save Contact Info
+              </Button>
+            </form>
           </CardContent>
         </Card>
-
         {/* Site Settings */}
         <Card className="bg-zinc-900 border-zinc-800">
           <CardHeader>
@@ -121,7 +103,7 @@ export default function AdminSettingsPage() {
               </Label>
               <Input
                 id="site-title"
-                defaultValue="Alexandra Chen - Creative Designer"
+                defaultValue="Бабешин Константин — Дизайнер"
                 className="bg-zinc-800 border-zinc-700 text-zinc-100"
               />
             </div>
@@ -132,7 +114,7 @@ export default function AdminSettingsPage() {
               <Textarea
                 id="site-description"
                 rows={3}
-                defaultValue="Portfolio of Alexandra Chen, a creative designer specializing in web design, branding, and digital experiences."
+                defaultValue="Портфолио Бабешина Константина — дизайнера, специализирующегося на веб‑дизайне, брендинге и цифровых продуктах."
                 className="bg-zinc-800 border-zinc-700 text-zinc-100"
               />
             </div>

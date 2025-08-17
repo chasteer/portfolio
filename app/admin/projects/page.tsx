@@ -1,29 +1,33 @@
-import { createClient } from "@/lib/supabase/server"
 import type { Project } from "@/lib/types"
+import { db } from "@/lib/db"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Edit, Eye, Trash2, FolderOpen } from "lucide-react"
+import path from "path"
 
 async function getProjects(): Promise<Project[]> {
-  const supabase = createClient()
-
-  const { data: projects, error } = await supabase
-    .from("projects")
-    .select(`
-      *,
-      category:categories(*)
-    `)
-    .order("created_at", { ascending: false })
-
-  if (error) {
-    console.error("Error fetching projects:", error)
-    return []
-  }
-
-  return projects || []
+  const { rows } = await db.query(
+    `SELECT p.*, c.id as category_id, c.name as category_name, c.slug as category_slug, c.description as category_description, c.created_at as category_created_at, c.updated_at as category_updated_at
+     FROM projects p
+     LEFT JOIN categories c ON p.category_id = c.id
+     ORDER BY p.created_at DESC`
+  )
+  return rows.map((row) => ({
+    ...row,
+    category: row.category_id
+      ? {
+          id: row.category_id,
+          name: row.category_name,
+          slug: row.category_slug,
+          description: row.category_description,
+          created_at: row.category_created_at,
+          updated_at: row.category_updated_at,
+        }
+      : undefined,
+  }))
 }
 
 export default async function AdminProjectsPage() {
@@ -52,10 +56,7 @@ export default async function AdminProjectsPage() {
             <CardHeader className="p-0">
               <div className="aspect-[4/3] relative overflow-hidden rounded-t-lg">
                 <Image
-                  src={
-                    project.main_image_url ||
-                    `/placeholder.svg?height=300&width=400&query=${encodeURIComponent(project.title) || "/placeholder.svg"}`
-                  }
+                  src={project.main_image_url || "/placeholder.svg"}
                   alt={project.title}
                   fill
                   className="object-cover"

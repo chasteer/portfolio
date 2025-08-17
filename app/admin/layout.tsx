@@ -1,23 +1,17 @@
 import type React from "react"
-import { createClient } from "@/lib/supabase/server"
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import jwt from "jsonwebtoken"
 import AdminSidebar from "@/components/admin/admin-sidebar"
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const supabase = createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  // Redirect to login if not authenticated
-  if (!user) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const token = cookies().get("auth_token")?.value
+  if (!token) redirect("/auth/login")
+  try {
+    jwt.verify(token, process.env.JWT_SECRET!)
+  } catch {
     redirect("/auth/login")
   }
-
   return (
     <div className="min-h-screen bg-zinc-950 flex">
       <AdminSidebar />

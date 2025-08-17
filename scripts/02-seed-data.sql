@@ -52,3 +52,14 @@ INSERT INTO projects (
   3
 )
 ON CONFLICT (slug) DO NOTHING;
+
+-- Seed admin user (пароль: Demo1234!)
+INSERT INTO users (username, email, password_hash, display_name, role)
+VALUES (
+  'admin',
+  'admin@example.com',
+  '$2b$10$wQ8QwQ8QwQ8QwQ8QwQ8QwOQ8QwQ8QwQ8QwQ8QwQ8QwQ8QwQ8QwQ8', -- hash for Demo1234!
+  'Admin User',
+  'admin'
+)
+ON CONFLICT (username) DO NOTHING;

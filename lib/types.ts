@@ -37,3 +37,17 @@ export interface ContactMessage {
   is_read: boolean
   created_at: string
 }
+
+export interface UserProfile {
+  id: string
+  username: string
+  email: string
+  display_name?: string
+  avatar_url?: string
+  title?: string
+  bio?: string
+  phone?: string
+  location?: string
+  created_at: string
+  updated_at: string
+}

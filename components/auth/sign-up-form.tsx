@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Loader2 } from "lucide-react"
 import Link from "next/link"
-import { signUp } from "@/lib/actions"
+import { signUp } from "@/app/lib/actions-server"
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -20,10 +20,10 @@ function SubmitButton() {
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Signing up...
+          Регистрация...
         </>
       ) : (
-        "Sign Up"
+        "Зарегистрироваться"
       )}
     </Button>
   )
@@ -36,8 +36,8 @@ export default function SignUpForm() {
   return (
     <div className="w-full max-w-md space-y-8">
       <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-light tracking-tight text-zinc-100">Create account</h1>
-        <p className="text-lg text-zinc-400">Sign up for admin access</p>
+        <h1 className="text-4xl font-light tracking-tight text-zinc-100">Создать аккаунт</h1>
+        <p className="text-lg text-zinc-400">Регистрация доступа администратора</p>
       </div>
 
       <form action={formAction} className="space-y-6">
@@ -53,9 +53,7 @@ export default function SignUpForm() {
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-zinc-300">
-              Email
-            </label>
+            <label htmlFor="email" className="block text-sm font-medium text-zinc-300">Email</label>
             <Input
               id="email"
               name="email"
@@ -66,9 +64,7 @@ export default function SignUpForm() {
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-300">
-              Password
-            </label>
+            <label htmlFor="password" className="block text-sm font-medium text-zinc-300">Пароль</label>
             <Input
               id="password"
               name="password"
@@ -82,16 +78,12 @@ export default function SignUpForm() {
         <SubmitButton />
 
         <div className="text-center text-zinc-400">
-          Already have an account?{" "}
-          <Link href="/auth/login" className="text-zinc-100 hover:underline">
-            Log in
-          </Link>
+          Уже есть аккаунт? {" "}
+          <Link href="/auth/login" className="text-zinc-100 hover:underline">Войти</Link>
         </div>
 
         <div className="text-center">
-          <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-300">
-            ← Back to portfolio
-          </Link>
+          <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-300">← Назад к портфолио</Link>
         </div>
       </form>
     </div>

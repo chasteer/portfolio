@@ -7,10 +7,9 @@ export default function ContactPage() {
       {/* Header */}
       <section className="py-24 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-light text-zinc-100 mb-6">Get In Touch</h1>
+          <h1 className="text-5xl md:text-6xl font-light text-zinc-100 mb-6">Связаться</h1>
           <p className="text-lg text-zinc-400 max-w-2xl mx-auto">
-            Ready to start your next project? I'd love to hear about your ideas and discuss how we can work together to
-            bring them to life.
+            Готовы начать новый проект? С удовольствием обсудим ваши идеи и то, как мы можем воплотить их в жизнь.
           </p>
         </div>
       </section>
@@ -22,10 +21,10 @@ export default function ContactPage() {
             {/* Contact Information */}
             <div className="space-y-8">
               <div>
-                <h2 className="text-3xl font-light text-zinc-100 mb-6">Let's Connect</h2>
+                <h2 className="text-3xl font-light text-zinc-100 mb-6">Давайте обсудим</h2>
                 <p className="text-zinc-400 leading-relaxed mb-8">
-                  Whether you have a specific project in mind or just want to explore possibilities, I'm here to help.
-                  Feel free to reach out through any of the channels below.
+                  Если у вас есть конкретная задача или вы хотите обсудить возможности сотрудничества — напишите мне
+                  удобным способом ниже.
                 </p>
               </div>
 
@@ -35,7 +34,7 @@ export default function ContactPage() {
                     <Mail className="h-5 w-5 text-zinc-300" />
                   </div>
                   <div>
-                    <p className="text-zinc-300 font-medium">Email</p>
+                    <p className="text-zinc-300 font-medium">Почта</p>
                     <a
                       href="mailto:hello@alexandrachen.design"
                       className="text-zinc-400 hover:text-zinc-100 transition-colors"
@@ -50,7 +49,7 @@ export default function ContactPage() {
                     <Phone className="h-5 w-5 text-zinc-300" />
                   </div>
                   <div>
-                    <p className="text-zinc-300 font-medium">Phone</p>
+                    <p className="text-zinc-300 font-medium">Телефон</p>
                     <a href="tel:+1234567890" className="text-zinc-400 hover:text-zinc-100 transition-colors">
                       +1 (234) 567-8900
                     </a>
@@ -62,24 +61,24 @@ export default function ContactPage() {
                     <MapPin className="h-5 w-5 text-zinc-300" />
                   </div>
                   <div>
-                    <p className="text-zinc-300 font-medium">Location</p>
-                    <p className="text-zinc-400">San Francisco, CA</p>
+                    <p className="text-zinc-300 font-medium">Город</p>
+                    <p className="text-zinc-400">Сан‑Франциско, Калифорния</p>
                   </div>
                 </div>
               </div>
 
               <div className="pt-8">
-                <h3 className="text-xl font-semibold text-zinc-100 mb-4">Response Time</h3>
+                <h3 className="text-xl font-semibold text-zinc-100 mb-4">Срок ответа</h3>
                 <p className="text-zinc-400">
-                  I typically respond to all inquiries within 24 hours. For urgent projects, please mention it in your
-                  message and I'll prioritize your request.
+                  Обычно отвечаю в течение 24 часов. Если проект срочный — укажите это в сообщении, и я приоритезирую
+                  ваш запрос.
                 </p>
               </div>
             </div>
 
             {/* Contact Form */}
             <div className="bg-zinc-900 p-8 rounded-lg">
-              <h2 className="text-2xl font-semibold text-zinc-100 mb-6">Send a Message</h2>
+              <h2 className="text-2xl font-semibold text-zinc-100 mb-6">Отправить сообщение</h2>
               <ContactForm />
             </div>
           </div>
