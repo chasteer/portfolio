@@ -25,18 +25,24 @@ function slugify(input: string): string {
 }
 
 export async function signIn(prevState: any, formData: FormData) {
-  const email = formData.get("email")?.toString()
+  const email = formData.get("email")?.toString().trim().toLowerCase()
   const password = formData.get("password")?.toString()
   if (!email || !password) return { error: "Требуются email и пароль" }
-  const { rows } = await db.query("SELECT * FROM users WHERE email = $1", [email])
+  const { rows } = await db.query("SELECT * FROM users WHERE lower(email) = lower($1)", [email])
   const user = rows[0]
   if (!user) return { error: "Пользователь не найден" }
   const valid = await bcrypt.compare(password, user.password_hash)
   if (!valid) return { error: "Неверный пароль" }
   const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET!, { expiresIn: "7d" })
   const cookieStore = await cookies()
-  cookieStore.set("auth_token", token, { httpOnly: true, path: "/" })
-  return { success: true }
+  const isProd = process.env.NODE_ENV === "production"
+  cookieStore.set("auth_token", token, {
+    httpOnly: true,
+    path: "/",
+    secure: isProd,
+    sameSite: "lax",
+  })
+  redirect("/admin")
 }
 
 export async function signUp(prevState: any, formData: FormData) {
@@ -46,7 +52,8 @@ export async function signUp(prevState: any, formData: FormData) {
   const { rows: exists } = await db.query("SELECT 1 FROM users WHERE email = $1", [email])
   if (exists.length) return { error: "Пользователь уже существует" }
   const hash = await bcrypt.hash(password, 10)
-  await db.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin')", [email, hash])
+  const username = email.split("@")[0]
+  await db.query("INSERT INTO users (username, email, password_hash, role) VALUES ($1, $2, $3, 'admin')", [username, email, hash])
   return { success: "Аккаунт создан. Теперь вы можете войти." }
 }
 

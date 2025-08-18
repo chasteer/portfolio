@@ -1,6 +1,5 @@
 "use client"
 
-import { useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,7 +7,7 @@ import { Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
-import { signIn } from "@/app/lib/actions-server"
+// switched to API route /api/auth/login
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -32,16 +31,6 @@ function SubmitButton() {
 }
 
 export default function LoginForm() {
-  const router = useRouter()
-  const [state, formAction] = useActionState(signIn, null)
-
-  // Handle successful login by redirecting
-  useEffect(() => {
-    if (state?.success) {
-      router.push("/admin")
-    }
-  }, [state, router])
-
   return (
     <div className="w-full max-w-md space-y-8">
       <div className="space-y-2 text-center">
@@ -49,10 +38,7 @@ export default function LoginForm() {
         <p className="text-lg text-zinc-400">Войдите в панель администратора</p>
       </div>
 
-      <form action={formAction} className="space-y-6">
-        {state?.error && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg">{state.error}</div>
-        )}
+      <form action="/api/auth/login" method="POST" className="space-y-6">
 
         <div className="space-y-4">
           <div className="space-y-2">
